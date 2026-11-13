@@ -1,0 +1,26 @@
+## Build output
+[Bb]in/
+[Oo]bj/
+[Dd]ebug/
+[Rr]elease/
+TestResults/
+*.trx
+
+## NuGet (packages.config restore folder)
+packages/
+*.nupkg
+
+## Visual Studio
+.vs/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+*.cache
+
+## Local data
+*.db
+
+## OS
+Thumbs.db
+.DS_Store
