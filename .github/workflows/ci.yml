@@ -1,0 +1,52 @@
+name: CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  build:
+    runs-on: windows-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup MSBuild
+        uses: microsoft/setup-msbuild@v2
+
+      - name: Setup NuGet
+        uses: NuGet/setup-nuget@v2
+
+      - name: Restore packages
+        run: nuget restore PayrollDesktop.sln
+
+      - name: Build (Release)
+        run: msbuild PayrollDesktop.sln /p:Configuration=Release /m /v:minimal
+
+      - name: Run unit tests
+        shell: pwsh
+        run: |
+          $vswhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
+          $vstest = & $vswhere -latest -products * -find "**\TestPlatform\vstest.console.exe" | Select-Object -First 1
+          & $vstest tests\PayrollDesktop.Tests\bin\Release\PayrollDesktop.Tests.dll /Logger:trx /ResultsDirectory:TestResults
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results
+          path: TestResults/*.trx
+
+      - name: Upload application
+        uses: actions/upload-artifact@v4
+        with:
+          name: AcmePayroll
+          path: |
+            src/PayrollDesktop/bin/Release/AcmePayroll.exe
+            src/PayrollDesktop/bin/Release/AcmePayroll.exe.config
+            src/PayrollDesktop/bin/Release/System.Data.SQLite.dll
+            src/PayrollDesktop/bin/Release/x86/SQLite.Interop.dll
+            src/PayrollDesktop/bin/Release/x64/SQLite.Interop.dll
