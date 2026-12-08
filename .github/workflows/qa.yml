@@ -71,12 +71,13 @@ jobs:
     - uses: actions/setup-node@v4
       with:
         node-version: lts/*
-    - name: MSBuild on PATH (.NET Framework 4.8 build; added by hand)
+    - name: MSBuild
       uses: microsoft/setup-msbuild@v2
     - name: build app
       run: nuget restore PayrollDesktop.sln && msbuild src/PayrollDesktop/PayrollDesktop.csproj -p:Configuration=Release -v:minimal
+      shell: pwsh
     - name: Appium with the Windows driver
-      run: 'npm install -g appium
+      run: 'npm install -g appium@3
 
         appium driver install windows'
     - name: WinAppDriver
